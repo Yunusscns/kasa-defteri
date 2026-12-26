@@ -20,7 +20,6 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 h1,h2,.fig-n{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
-.top{padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top))}
 .in{max-width:1240px;margin:0 auto}
 .top{background:var(--sky);color:var(--ink)}
 .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
@@ -106,8 +105,16 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px;m
 .bk textarea{font-size:13px;margin:8px 0}
 .vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 [hidden]{display:none!important}
+.tabs{position:sticky;top:0;z-index:20;background:var(--sky);padding:max(10px,env(safe-area-inset-top)) max(5vw,16px) 10px;border-bottom:1px solid #c5d4f7}
+.tabs .in{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #c5d4f7;border-radius:10px;overflow:hidden;background:#fff;max-width:520px}
+.tabs button{border:0;border-radius:0;font-size:16px;min-height:44px;background:#fff;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--co);color:#fff}
+body[data-tab=kasa] .tab-inv,body[data-tab=inv] .tab-kasa{display:none!important}
 .inv{background:var(--bg)}
-.ivfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:14px}
+.ivfig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:8px}
+.ivfig .f{padding:12px 14px}
+.ivfig .fig-n{font-size:clamp(19px,5.4vw,32px)}
+.ivat{font-size:13px;color:var(--mut);margin-bottom:12px}
 .ivfig .f{border-color:var(--line);background:var(--zone)}
 .ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .ivr .r{text-align:right}
@@ -131,7 +138,7 @@ body.locked{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.split i,.br .tr i,.cat .tk i{transition:width .35s}}
 </style>
 </head>
-<body class="locked">
+<body class="locked" data-tab="kasa">
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT">
  <form class="bx" id="lkf" autocomplete="off">
   <h1 id="lkT">Kasa Defteri</h1>
@@ -142,7 +149,8 @@ body.locked{overflow:hidden}
   <button type="button" class="x" id="lkForgot">Şifremi unuttum</button>
  </form>
 </div>
-<header class="band top">
+<nav class="tabs" aria-label="Bölümler"><div class="in" role="tablist"><button type="button" role="tab" id="tabKasa" aria-selected="true">Kasa</button><button type="button" role="tab" id="tabInv" aria-selected="false">Yatırım</button></div></nav>
+<header class="band top tab-kasa">
  <div class="in">
   <div class="hd">
    <h1>Kasa Defteri</h1>
@@ -160,7 +168,7 @@ body.locked{overflow:hidden}
 </header>
 
 <main>
-<section class="band">
+<section class="band tab-kasa">
  <div class="in grid">
   <div>
    <h2 id="formTitle">Kayıt ekle</h2>
@@ -191,7 +199,7 @@ body.locked{overflow:hidden}
  </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band tab-kasa" style="padding-top:0">
  <div class="in sub">
   <div>
    <h2>Son 6 ay</h2>
@@ -206,7 +214,7 @@ body.locked{overflow:hidden}
  </div>
 </section>
 
-<section class="band debts">
+<section class="band debts tab-kasa">
  <div class="in">
   <h2>Borç ve alacaklar</h2>
   <div class="dt">
@@ -228,17 +236,22 @@ body.locked{overflow:hidden}
  </div>
 </section>
 
-<section class="band inv" id="invSec">
+<section class="band inv tab-inv" id="invSec">
  <div class="in">
-  <h2>Yatırımlar</h2>
+  <h2>Elimdekiler</h2>
   <div class="ivfig">
    <div class="f"><span>Toplam değer</span><div class="fig-n" id="ivTot">0 ₺</div><small id="ivTotN"></small></div>
    <div class="f"><span>Kâr / zarar</span><div class="fig-n" id="ivPl">0 ₺</div><small id="ivPlN"></small></div>
-   <div class="f"><span>Dolar / TL</span><div class="fig-n" id="ivUsd">–</div><small id="ivAt">Fiyatlar bekleniyor…</small></div>
   </div>
-  <div class="grid">
-   <div>
-    <h2 id="ivTitle" style="font-size:20px">Yatırım ekle</h2>
+  <div class="ivat"><span id="ivUsd">Dolar/TL –</span> · <span id="ivAt">Fiyatlar bekleniyor…</span></div>
+  <div class="list" id="ivList"></div>
+  <p class="note">Fiyatlar 15 saniyede bir yenilenir. ABD hisseleri ve kripto anlık gelir. Euro ve sterlin kuru günlük güncellenir. Gram altın, ons fiyatı ve dolar kurundan hesaplanır, kuyumcu fiyatından biraz farklı olabilir. BIST için ücretsiz anlık veri yok: fiyatı "Fiyatı güncelle" ile elle girin. Bu bölüm yatırım tavsiyesi değildir.</p>
+ </div>
+</section>
+<section class="band debts tab-inv">
+ <div class="in grid">
+  <div>
+   <h2 id="ivTitle" style="font-size:20px">Yatırım ekle</h2>
     <form class="panel" id="ivf" autocomplete="off">
      <label>Tür<select id="ivKind"><option value="us">ABD hissesi (NVDA, AAPL…)</option><option value="bist">BIST hissesi (THYAO, ASELS…)</option><option value="crypto">Kripto (BTC, ETH…)</option><option value="gold">Altın</option><option value="fx">Döviz</option></select></label>
      <label id="ivSymL">Sembol<input id="ivSym" placeholder="NVDA" autocapitalize="characters" spellcheck="false"></label>
@@ -252,18 +265,15 @@ body.locked{overflow:hidden}
      <div class="acts"><button class="pri" type="submit" id="ivSave">Ekle</button><button type="button" id="ivCancel" hidden>Vazgeç</button></div>
      <div class="msg" id="ivmsg"></div>
     </form>
-    <details id="fhBox"><summary>ABD hisseleri için anahtar (Finnhub)</summary>
+  </div>
+  <div>
+   <h2 style="font-size:20px">Fiyat ayarları</h2>
+   <details id="fhBox" open><summary>ABD hisseleri için anahtar (Finnhub)</summary>
      <p class="note" style="margin-top:4px">ABD hisselerinin anlık fiyatı için finnhub.io'da ücretsiz hesap açın, panelde görünen <b>API Key</b>'i kopyalayıp buraya yapıştırın. Anahtar sadece bu telefonda saklanır, yedeğe girmez.</p>
      <input id="fhKey" placeholder="Finnhub anahtarı" spellcheck="false" autocapitalize="off" style="margin-bottom:8px">
      <div class="acts"><button type="button" id="fhSave">Anahtarı kaydet</button><button type="button" class="x" id="fhDel">Anahtarı sil</button></div>
      <div class="msg" id="fhmsg"></div>
     </details>
-   </div>
-   <div>
-    <h2 style="font-size:20px">Elimdekiler</h2>
-    <div class="list" id="ivList"></div>
-    <p class="note">Fiyatlar 15 saniyede bir yenilenir. ABD hisseleri ve kripto anlık gelir. Euro ve sterlin kuru günlük güncellenir. Gram altın, ons fiyatı ve dolar kurundan hesaplanır, kuyumcu fiyatından biraz farklı olabilir. BIST için ücretsiz anlık veri yok: fiyatı "Fiyatı güncelle" ile elle girin. Bu bölüm yatırım tavsiyesi değildir.</p>
-   </div>
   </div>
  </div>
 </section>
@@ -465,7 +475,7 @@ function priceOf(h){const l=px[pkey(h)];if(l)return{p:l.p,chg:l.chg,live:true};i
 function renderInv(){
  const hs=invs().sort((a,b)=>a.kind.localeCompare(b.kind)||a.sym.localeCompare(b.sym)||a.ts-b.ts);
  const kur=usdtry&&usdtry.p;
- $("ivUsd").textContent=kur?tl(kur):"–";
+ $("ivUsd").textContent="Dolar/TL "+(kur?tl(kur):"–");
  $("ivAt").textContent=ivAt?("Son güncelleme "+new Date(ivAt).toLocaleTimeString("tr-TR")+(ivErr.length?" · gelmeyen: "+ivErr.join(", "):"")):"Fiyatlar bekleniyor…";
  $("ivAt").className=ivErr.length?"warn":"";
  let tot=0,pl=0,cost=0,missing=0;
@@ -478,7 +488,7 @@ function renderInv(){
    chgTxt=pr.live?(pr.chg!=null&&isFinite(pr.chg)?`<span class="${pr.chg<0?"m":"p"}">${esc(pct(pr.chg))} bugün</span>`:(h.kind==="fx"&&h.sym!=="USD"?"günlük kur":"canlı")):`<span class="warn">elle girilen fiyat</span>`;
   }else{missing++;val=`<div class="s warn">${h.kind==="us"&&!getKey()?"Anahtar gerekli":h.kind==="bist"?"Fiyatı elle girin":"Fiyat alınamadı"}</div>`}
   return`<div class="ivr"><div><div class="t">${esc(symName(h))}<span class="tag">${esc(INV_KINDS[h.kind])}</span></div><div class="s">${esc(new Intl.NumberFormat("tr-TR",{maximumFractionDigits:8}).format(h.qty))} × ${pr?esc(fmtC(pr.p,c)):"?"}${chgTxt?" · "+chgTxt:""}</div><div class="s">Alış ${esc(fmtC(h.cost,c))}${h.note?" · "+esc(h.note):""}</div></div><div class="r">${val}</div><div class="ac">${h.kind==="bist"||!pr||!pr.live?`<button class="x" data-imp="${esc(h.id)}">Fiyatı güncelle</button>`:""}<button class="x" data-ied="${esc(h.id)}">Düzenle</button><button class="x" data-del="${esc(h.id)}">Sil</button></div></div>`});
- $("ivList").innerHTML=rows.length?rows.join(""):`<div class="empty">Henüz yatırım yok. Soldaki formdan hisse, kripto, altın veya döviz ekleyin; değeri ve kâr/zararı burada canlı görünür.</div>`;
+ $("ivList").innerHTML=rows.length?rows.join(""):`<div class="empty">Henüz yatırım yok. Aşağıdaki formdan hisse, kripto, altın veya döviz ekleyin; değeri ve kâr/zararı burada canlı görünür.</div>`;
  $("ivTot").textContent=tl(tot);$("ivTotN").textContent=hs.length?`${hs.length} kalem${missing?` · ${missing} kalemin fiyatı yok`:""}`:"";
  $("ivPl").textContent=(pl>0?"+":"")+tl(pl);$("ivPl").className="fig-n "+(pl<0?"m":pl>0?"p":"");
  $("ivPlN").textContent=cost?pct(pl/cost*100)+" · maliyet "+tl(cost):"";
@@ -510,8 +520,12 @@ $("ivList").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 $("fhKey").value=getKey();
 $("fhSave").onclick=()=>{const v=$("fhKey").value.trim();if(!/^[A-Za-z0-9_-]{10,80}$/.test(v)){$("fhmsg").textContent="Anahtar geçersiz görünüyor, tekrar kopyalayın.";return}try{localStorage.setItem(FK,v)}catch(e){}$("fhmsg").textContent="Kaydedildi, fiyatlar çekiliyor…";refreshPrices().then(()=>{const us=invs().filter(h=>h.kind==="us");$("fhmsg").textContent=us.length&&us.every(h=>px[pkey(h)])?"Çalışıyor ✓":us.length?"Fiyat gelmedi: anahtarı veya sembolü kontrol edin.":"Kaydedildi. ABD hissesi ekleyince fiyatı gelir."})};
 $("fhDel").onclick=()=>{try{localStorage.removeItem(FK)}catch(e){}$("fhKey").value="";for(const k in px)if(k.startsWith("us:"))delete px[k];$("fhmsg").textContent="Anahtar silindi.";renderInv()};
-setInterval(()=>{if(!document.hidden&&unlocked&&invs().length)refreshPrices()},15000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&unlocked)refreshPrices()});
+const TK="kasa-defteri-tab";let tab="kasa";
+function setTab(t){tab=t;document.body.dataset.tab=t;$("tabKasa").setAttribute("aria-selected",t==="kasa");$("tabInv").setAttribute("aria-selected",t==="inv");try{localStorage.setItem(TK,t)}catch(e){}window.scrollTo(0,0);if(t==="inv"&&!document.body.classList.contains("locked"))refreshPrices()}
+$("tabKasa").onclick=()=>setTab("kasa");$("tabInv").onclick=()=>setTab("inv");
+try{setTab(localStorage.getItem(TK)==="inv"?"inv":"kasa")}catch(e){setTab("kasa")}
+setInterval(()=>{if(!document.hidden&&unlocked&&tab==="inv"&&invs().length)refreshPrices()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&unlocked&&tab==="inv")refreshPrices()});
 
 /* PIN lock: keeps the ledger closed to anyone who picks up the phone */
 const PK="kasa-defteri-pin";
@@ -523,7 +537,7 @@ function showLock(mode){lkMode=mode;unlocked=false;document.body.classList.add("
  $("lkP").textContent={enter:"Şifrenizi girin",new:"Kasa için 4–8 haneli bir şifre belirleyin",again:"Şifreyi tekrar girin",old:"Mevcut şifrenizi girin"}[mode];
  $("lkGo").textContent=mode==="enter"||mode==="old"?"Aç":"Devam";$("lkForgot").hidden=mode!=="enter";
  setTimeout(()=>$("pin").focus(),50)}
-function openApp(){setTimeout(refreshPrices,0);unlocked=true;$("lock").hidden=true;document.body.classList.remove("locked");$("pin").blur();if(!booted){booted=true;boot()}}
+function openApp(){setTimeout(()=>{if(tab==="inv")refreshPrices()},0);unlocked=true;$("lock").hidden=true;document.body.classList.remove("locked");$("pin").blur();if(!booted){booted=true;boot()}}
 let booted=false;
 $("lkf").addEventListener("submit",async e=>{e.preventDefault();const v=$("pin").value.trim();
  if(Date.now()<waitUntil){$("lkmsg").textContent=`Çok fazla deneme. ${Math.ceil((waitUntil-Date.now())/1000)} sn bekleyin.`;return}
