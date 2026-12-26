@@ -1,5 +1,5 @@
 // Kasa Defteri: internet yokken de açılsın diye dosyaları saklar (önce ağ, olmazsa kayıtlı kopya)
-const C = "kasa-defteri-v1";
+const C = "kasa-defteri-v2";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES)));

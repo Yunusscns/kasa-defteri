@@ -105,6 +105,19 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px;m
 .bk p{color:var(--mut);font-size:14px;margin:0 0 12px;max-width:60ch}
 .bk textarea{font-size:13px;margin:8px 0}
 .vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+.inv{background:var(--bg)}
+.ivfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:14px}
+.ivfig .f{border-color:var(--line);background:var(--zone)}
+.ivr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ivr .r{text-align:right}
+.ivr .t{font-weight:600}
+.ivr .s{font-size:13px;color:var(--mut)}
+.ivr .s.p{color:var(--in)}.ivr .s.m{color:var(--out)}
+.ivr .ac{grid-column:1/-1;display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:500;color:var(--mut);background:var(--zone);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.warn{color:var(--out)}
+.note{color:var(--mut);font-size:13px;margin-top:12px;max-width:70ch}
 #lock{position:fixed;inset:0;z-index:50;background:var(--sky);display:flex;align-items:center;justify-content:center;padding:24px}
 #lock[hidden]{display:none}
 #lock .bx{width:100%;max-width:340px;text-align:center}
@@ -212,6 +225,46 @@ body.locked{overflow:hidden}
    <div><div class="dh"><h2 style="font-size:20px">Borçlarım</h2><span class="fig-n m" id="sumB">0 ₺</span></div><div id="listB"></div></div>
   </div>
   <details><summary id="doneSum">Kapanmış kayıtlar</summary><div id="listDone" style="margin-top:8px"></div></details>
+ </div>
+</section>
+
+<section class="band inv" id="invSec">
+ <div class="in">
+  <h2>Yatırımlar</h2>
+  <div class="ivfig">
+   <div class="f"><span>Toplam değer</span><div class="fig-n" id="ivTot">0 ₺</div><small id="ivTotN"></small></div>
+   <div class="f"><span>Kâr / zarar</span><div class="fig-n" id="ivPl">0 ₺</div><small id="ivPlN"></small></div>
+   <div class="f"><span>Dolar / TL</span><div class="fig-n" id="ivUsd">–</div><small id="ivAt">Fiyatlar bekleniyor…</small></div>
+  </div>
+  <div class="grid">
+   <div>
+    <h2 id="ivTitle" style="font-size:20px">Yatırım ekle</h2>
+    <form class="panel" id="ivf" autocomplete="off">
+     <label>Tür<select id="ivKind"><option value="us">ABD hissesi (NVDA, AAPL…)</option><option value="bist">BIST hissesi (THYAO, ASELS…)</option><option value="crypto">Kripto (BTC, ETH…)</option><option value="gold">Altın</option><option value="fx">Döviz</option></select></label>
+     <label id="ivSymL">Sembol<input id="ivSym" placeholder="NVDA" autocapitalize="characters" spellcheck="false"></label>
+     <label id="ivGoldL" hidden>Altın<select id="ivGold"><option value="GRAM">Gram altın (₺)</option><option value="ONS">Ons altın ($)</option></select></label>
+     <label id="ivFxL" hidden>Döviz<select id="ivFx"><option value="USD">Dolar (USD)</option><option value="EUR">Euro (EUR)</option><option value="GBP">Sterlin (GBP)</option></select></label>
+     <div class="row2">
+      <label><span id="ivQtyL">Adet</span><input id="ivQty" inputmode="decimal" required></label>
+      <label><span id="ivCostL">Alış fiyatı ($)</span><input id="ivCost" inputmode="decimal" placeholder="Birim fiyat" required></label>
+     </div>
+     <label><span id="ivMpL">Güncel fiyat, elle (isteğe bağlı)</span><input id="ivMp" inputmode="decimal" placeholder="Canlı fiyat gelmezse bu kullanılır"></label>
+     <div class="acts"><button class="pri" type="submit" id="ivSave">Ekle</button><button type="button" id="ivCancel" hidden>Vazgeç</button></div>
+     <div class="msg" id="ivmsg"></div>
+    </form>
+    <details id="fhBox"><summary>ABD hisseleri için anahtar (Finnhub)</summary>
+     <p class="note" style="margin-top:4px">ABD hisselerinin anlık fiyatı için finnhub.io'da ücretsiz hesap açın, panelde görünen <b>API Key</b>'i kopyalayıp buraya yapıştırın. Anahtar sadece bu telefonda saklanır, yedeğe girmez.</p>
+     <input id="fhKey" placeholder="Finnhub anahtarı" spellcheck="false" autocapitalize="off" style="margin-bottom:8px">
+     <div class="acts"><button type="button" id="fhSave">Anahtarı kaydet</button><button type="button" class="x" id="fhDel">Anahtarı sil</button></div>
+     <div class="msg" id="fhmsg"></div>
+    </details>
+   </div>
+   <div>
+    <h2 style="font-size:20px">Elimdekiler</h2>
+    <div class="list" id="ivList"></div>
+    <p class="note">Fiyatlar 15 saniyede bir yenilenir. ABD hisseleri ve kripto anlık gelir. Euro ve sterlin kuru günlük güncellenir. Gram altın, ons fiyatı ve dolar kurundan hesaplanır, kuyumcu fiyatından biraz farklı olabilir. BIST için ücretsiz anlık veri yok: fiyatı "Fiyatı güncelle" ile elle girin. Bu bölüm yatırım tavsiyesi değildir.</p>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -338,6 +391,7 @@ function render(){
  $("listB").innerHTML=B.length?B.sort(ord).map(card).join(""):`<div class="empty">Ödenecek borç yok.</div>`;
  const dn=ds.filter(d=>d.done).sort((a,b)=>b.ts-a.ts);
  $("doneSum").textContent=`Kapanmış kayıtlar (${dn.length})`;
+ if(typeof renderInv==="function")renderInv();
  $("listDone").innerHTML=dn.length?dn.map(d=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto auto"><div><div class="t">${esc(d.who)}</div><div class="s">${d.dir==="alacak"?"Alacak":"Borç"} · ${esc(d.note||"")}</div></div><span class="amt">${esc(tl(d.amt))}</span><button class="x" data-del="${esc(d.id)}">Sil</button></div>`).join(""):`<div class="s" style="color:var(--mut)">Henüz kapanan yok.</div>`;
 }
 
@@ -371,12 +425,93 @@ $("bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(bkData());
 async function importText(txt){let d;try{d=JSON.parse(String(txt).trim())}catch(e){bkMsg("Yedek okunamadı. Dosyanın Kasa Defteri yedeği olduğundan emin olun.");return}
  const arr=Array.isArray(d)?d:(d&&Array.isArray(d.items)?d.items:null);
  if(!arr){bkMsg("Bu bir Kasa Defteri yedeği değil.");return}
- const ok=arr.filter(x=>x&&typeof x.id==="string"&&((x.k==="tx"&&typeof x.date==="string"&&isFinite(x.amt))||(x.k==="debt"&&isFinite(x.amt))));
+ const ok=arr.filter(x=>x&&typeof x.id==="string"&&((x.k==="tx"&&typeof x.date==="string"&&isFinite(x.amt))||(x.k==="debt"&&isFinite(x.amt))||(x.k==="inv"&&typeof x.sym==="string"&&INV_KINDS[x.kind]&&isFinite(x.qty))));
  const have=new Set(items.map(x=>x.id)),neu=ok.filter(x=>!have.has(x.id));
  try{for(const o of neu)await put(o);bkMsg(`${neu.length} yeni kayıt eklendi${ok.length-neu.length?`, ${ok.length-neu.length} kayıt zaten vardı`:""}.`)}catch(e){bkMsg("Yükleme yarıda kaldı, tekrar deneyin.")}
  setStatus(`Kayıtlar bu telefonda tutuluyor · ${items.length} kayıt`)}
 $("bkFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.onerror=()=>bkMsg("Dosya okunamadı.");r.readAsText(f);e.target.value=""};
 $("bkPaste").onclick=()=>{const t=$("bkText").value;if(!t.trim()){bkMsg("Önce yedeği yapıştırın.");return}importText(t).then(()=>{$("bkText").value=""})};
+
+/* investments: live prices pulled straight from public price services (no Claude, no server of ours) */
+const INV_KINDS={us:"ABD hissesi",bist:"BIST",crypto:"Kripto",gold:"Altın",fx:"Döviz"};
+const FK="kasa-defteri-finnhub";
+const getKey=()=>{try{return localStorage.getItem(FK)||""}catch(e){return""}};
+const invs=()=>items.filter(x=>x.k==="inv");
+const pkey=h=>h.kind+":"+h.sym;
+const natCur=(kind,sym)=>kind==="us"||kind==="crypto"||(kind==="gold"&&sym==="ONS")?"USD":"TRY";
+const usd=n=>"$"+new Intl.NumberFormat("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:Math.abs(n)<1&&n!==0?6:2}).format(n);
+const fmtC=(n,c)=>c==="USD"?usd(n):tl(n);
+const pct=n=>(n>0?"+":"")+"%"+new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}).format(n);
+const symName=h=>h.kind==="gold"?(h.sym==="ONS"?"Ons altın":"Gram altın"):h.kind==="fx"?({USD:"Dolar",EUR:"Euro",GBP:"Sterlin"}[h.sym]||h.sym):h.sym;
+let px={},usdtry=null,fxr=null,ivAt=0,ivErr=[],ivBusy=false,ivEdit=null;
+async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);return r.json()}
+async function binance(sym){const d=await getJSON("https://api.binance.com/api/v3/ticker/24hr?symbol="+encodeURIComponent(sym));const p=+d.lastPrice;if(!(p>0))throw new Error("no price");return{p,chg:+d.priceChangePercent}}
+async function refreshPrices(){
+ const hs=invs();if(ivBusy)return;ivBusy=true;const errs=[];
+ try{
+  try{usdtry=await binance("USDTTRY")}catch(e){try{const d=await getJSON("https://open.er-api.com/v6/latest/USD");usdtry={p:d.rates.TRY,chg:null}}catch(e2){if(!usdtry)errs.push("Dolar kuru")}}
+  if(hs.some(h=>h.kind==="fx"&&h.sym!=="USD")&&(!fxr||Date.now()-fxr.at>3600e3)){try{const d=await getJSON("https://open.er-api.com/v6/latest/USD");fxr={r:d.rates,at:Date.now()}}catch(e){errs.push("Euro/sterlin kuru")}}
+  const keys=[...new Set(hs.map(pkey))];
+  await Promise.all(keys.map(async k=>{const i=k.indexOf(":"),kind=k.slice(0,i),sym=k.slice(i+1);try{
+   if(kind==="crypto"){const q=await binance(sym+"USDT");px[k]={p:q.p,chg:q.chg,at:Date.now()}}
+   else if(kind==="gold"){const q=await binance("PAXGUSDT");if(sym==="ONS")px[k]={p:q.p,chg:q.chg,at:Date.now()};else{if(!usdtry)throw 0;const c=usdtry.chg==null?q.chg:((1+q.chg/100)*(1+usdtry.chg/100)-1)*100;px[k]={p:q.p*usdtry.p/31.1035,chg:c,at:Date.now()}}}
+   else if(kind==="fx"){if(sym==="USD"){if(!usdtry)throw 0;px[k]={p:usdtry.p,chg:usdtry.chg,at:Date.now()}}else{if(!fxr||!fxr.r[sym])throw 0;px[k]={p:fxr.r.TRY/fxr.r[sym],chg:null,at:Date.now()}}}
+   else if(kind==="us"){const key=getKey();if(!key)return;const d=await getJSON(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(key)}`);if(!d||!(d.c>0))throw 0;px[k]={p:d.c,chg:d.dp,at:Date.now()}}
+  }catch(e){errs.push(kind==="gold"||kind==="fx"?symName({kind,sym}):sym)}}));
+  ivErr=errs;ivAt=Date.now();
+ }finally{ivBusy=false;renderInv()}
+}
+function priceOf(h){const l=px[pkey(h)];if(l)return{p:l.p,chg:l.chg,live:true};if(h.mp>0)return{p:h.mp,chg:null,live:false};return null}
+function renderInv(){
+ const hs=invs().sort((a,b)=>a.kind.localeCompare(b.kind)||a.sym.localeCompare(b.sym)||a.ts-b.ts);
+ const kur=usdtry&&usdtry.p;
+ $("ivUsd").textContent=kur?tl(kur):"–";
+ $("ivAt").textContent=ivAt?("Son güncelleme "+new Date(ivAt).toLocaleTimeString("tr-TR")+(ivErr.length?" · gelmeyen: "+ivErr.join(", "):"")):"Fiyatlar bekleniyor…";
+ $("ivAt").className=ivErr.length?"warn":"";
+ let tot=0,pl=0,cost=0,missing=0;
+ const rows=hs.map(h=>{const c=natCur(h.kind,h.sym),pr=priceOf(h);
+  const toTL=c==="USD"?kur:1;
+  let val="",plTxt="",chgTxt="";
+  if(pr){const v=pr.p*h.qty,g=(pr.p-h.cost)*h.qty,gp=h.cost>0?(pr.p/h.cost-1)*100:0;
+   if(toTL){tot+=v*toTL;pl+=g*toTL;cost+=h.cost*h.qty*toTL}else missing++;
+   val=`<div class="amt">${esc(toTL?tl(v*toTL):fmtC(v,c))}</div><div class="s ${g<0?"m":g>0?"p":""}">${esc((g>0?"+":"")+fmtC(g,c))} (${esc(pct(gp))})</div>`;
+   chgTxt=pr.live?(pr.chg!=null&&isFinite(pr.chg)?`<span class="${pr.chg<0?"m":"p"}">${esc(pct(pr.chg))} bugün</span>`:(h.kind==="fx"&&h.sym!=="USD"?"günlük kur":"canlı")):`<span class="warn">elle girilen fiyat</span>`;
+  }else{missing++;val=`<div class="s warn">${h.kind==="us"&&!getKey()?"Anahtar gerekli":h.kind==="bist"?"Fiyatı elle girin":"Fiyat alınamadı"}</div>`}
+  return`<div class="ivr"><div><div class="t">${esc(symName(h))}<span class="tag">${esc(INV_KINDS[h.kind])}</span></div><div class="s">${esc(new Intl.NumberFormat("tr-TR",{maximumFractionDigits:8}).format(h.qty))} × ${pr?esc(fmtC(pr.p,c)):"?"}${chgTxt?" · "+chgTxt:""}</div><div class="s">Alış ${esc(fmtC(h.cost,c))}${h.note?" · "+esc(h.note):""}</div></div><div class="r">${val}</div><div class="ac">${h.kind==="bist"||!pr||!pr.live?`<button class="x" data-imp="${esc(h.id)}">Fiyatı güncelle</button>`:""}<button class="x" data-ied="${esc(h.id)}">Düzenle</button><button class="x" data-del="${esc(h.id)}">Sil</button></div></div>`});
+ $("ivList").innerHTML=rows.length?rows.join(""):`<div class="empty">Henüz yatırım yok. Soldaki formdan hisse, kripto, altın veya döviz ekleyin; değeri ve kâr/zararı burada canlı görünür.</div>`;
+ $("ivTot").textContent=tl(tot);$("ivTotN").textContent=hs.length?`${hs.length} kalem${missing?` · ${missing} kalemin fiyatı yok`:""}`:"";
+ $("ivPl").textContent=(pl>0?"+":"")+tl(pl);$("ivPl").className="fig-n "+(pl<0?"m":pl>0?"p":"");
+ $("ivPlN").textContent=cost?pct(pl/cost*100)+" · maliyet "+tl(cost):"";
+ if(hs.some(h=>h.kind==="us")&&!getKey())$("fhBox").open=true;
+}
+function ivForm(){const k=$("ivKind").value;
+ $("ivSymL").hidden=k==="gold"||k==="fx";$("ivGoldL").hidden=k!=="gold";$("ivFxL").hidden=k!=="fx";
+ $("ivSym").placeholder={us:"NVDA",bist:"THYAO",crypto:"BTC"}[k]||"";
+ const sym=k==="gold"?$("ivGold").value:k==="fx"?$("ivFx").value:"",c=natCur(k,sym),u=c==="USD"?"$":"₺";
+ $("ivQtyL").textContent=k==="gold"?(sym==="ONS"?"Ons":"Gram"):k==="fx"?"Miktar":k==="crypto"?"Miktar":"Adet";
+ $("ivCostL").textContent=`Alış fiyatı (${u})`;$("ivMpL").textContent=`Güncel fiyat, elle (${u}, isteğe bağlı)`}
+$("ivKind").onchange=ivForm;$("ivGold").onchange=ivForm;$("ivFx").onchange=ivForm;ivForm();
+function ivReset(){ivEdit=null;$("ivf").reset();ivForm();$("ivTitle").textContent="Yatırım ekle";$("ivSave").textContent="Ekle";$("ivCancel").hidden=true}
+$("ivCancel").onclick=ivReset;
+$("ivf").addEventListener("submit",async e=>{e.preventDefault();const k=$("ivKind").value;
+ const sym=k==="gold"?$("ivGold").value:k==="fx"?$("ivFx").value:$("ivSym").value.trim().toUpperCase().replace(/\s/g,"");
+ if(!/^[A-Z0-9.\-]{1,15}$/.test(sym)){$("ivmsg").textContent="Geçerli bir sembol yazın (örn. NVDA).";return}
+ const q=num($("ivQty").value),c=num($("ivCost").value),mpv=$("ivMp").value.trim(),mp=mpv?num(mpv):0;
+ if(!(q>0)||!(c>=0)||!isFinite(c)){$("ivmsg").textContent="Miktar ve alış fiyatı gerekli.";return}
+ if(mpv&&!(mp>0)){$("ivmsg").textContent="Elle fiyat geçersiz.";return}
+ const old=ivEdit?items.find(x=>x.id===ivEdit):null;
+ const o={...(old||{}),id:ivEdit||uid(),k:"inv",kind:k,sym,qty:q,cost:c,mp:mp||0,mpAt:mp?(old&&old.mp===mp?old.mpAt:todayS):"",ts:old?old.ts:Date.now()};
+ try{await put(o);$("ivmsg").textContent=(ivEdit?"Güncellendi: ":"Eklendi: ")+symName(o);ivReset();refreshPrices()}catch(err){$("ivmsg").textContent="Kaydedilemedi."}});
+$("ivList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.ied||b.dataset.imp;if(!id)return;const h=items.find(x=>x.id===id);if(!h)return;
+ ivEdit=h.id;$("ivKind").value=h.kind;if(h.kind==="gold")$("ivGold").value=h.sym;else if(h.kind==="fx")$("ivFx").value=h.sym;else $("ivSym").value=h.sym;ivForm();
+ $("ivQty").value=String(h.qty).replace(".",",");$("ivCost").value=String(h.cost).replace(".",",");$("ivMp").value=h.mp?String(h.mp).replace(".",","):"";
+ $("ivTitle").textContent=symName(h)+" düzenle";$("ivSave").textContent="Kaydet";$("ivCancel").hidden=false;
+ $("ivf").scrollIntoView({behavior:"smooth",block:"start"});if(b.dataset.imp)setTimeout(()=>$("ivMp").focus(),300)});
+$("fhKey").value=getKey();
+$("fhSave").onclick=()=>{const v=$("fhKey").value.trim();if(!/^[A-Za-z0-9_-]{10,80}$/.test(v)){$("fhmsg").textContent="Anahtar geçersiz görünüyor, tekrar kopyalayın.";return}try{localStorage.setItem(FK,v)}catch(e){}$("fhmsg").textContent="Kaydedildi, fiyatlar çekiliyor…";refreshPrices().then(()=>{const us=invs().filter(h=>h.kind==="us");$("fhmsg").textContent=us.length&&us.every(h=>px[pkey(h)])?"Çalışıyor ✓":us.length?"Fiyat gelmedi: anahtarı veya sembolü kontrol edin.":"Kaydedildi. ABD hissesi ekleyince fiyatı gelir."})};
+$("fhDel").onclick=()=>{try{localStorage.removeItem(FK)}catch(e){}$("fhKey").value="";for(const k in px)if(k.startsWith("us:"))delete px[k];$("fhmsg").textContent="Anahtar silindi.";renderInv()};
+setInterval(()=>{if(!document.hidden&&unlocked&&invs().length)refreshPrices()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&unlocked)refreshPrices()});
 
 /* PIN lock: keeps the ledger closed to anyone who picks up the phone */
 const PK="kasa-defteri-pin";
@@ -388,7 +523,7 @@ function showLock(mode){lkMode=mode;unlocked=false;document.body.classList.add("
  $("lkP").textContent={enter:"Şifrenizi girin",new:"Kasa için 4–8 haneli bir şifre belirleyin",again:"Şifreyi tekrar girin",old:"Mevcut şifrenizi girin"}[mode];
  $("lkGo").textContent=mode==="enter"||mode==="old"?"Aç":"Devam";$("lkForgot").hidden=mode!=="enter";
  setTimeout(()=>$("pin").focus(),50)}
-function openApp(){unlocked=true;$("lock").hidden=true;document.body.classList.remove("locked");$("pin").blur();if(!booted){booted=true;boot()}}
+function openApp(){setTimeout(refreshPrices,0);unlocked=true;$("lock").hidden=true;document.body.classList.remove("locked");$("pin").blur();if(!booted){booted=true;boot()}}
 let booted=false;
 $("lkf").addEventListener("submit",async e=>{e.preventDefault();const v=$("pin").value.trim();
  if(Date.now()<waitUntil){$("lkmsg").textContent=`Çok fazla deneme. ${Math.ceil((waitUntil-Date.now())/1000)} sn bekleyin.`;return}
